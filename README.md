@@ -102,6 +102,41 @@ curl http://127.0.0.1:8090/wallet/getnowblock
 curl -s http://127.0.0.1:8090/wallet/getnodeinfo | grep -o '"block":"[^"]*"' | grep -o 'Num:[0-9]*'
 ```
 
+## Check TRON Energy and Bandwidth prices
+
+Once your node is synced, check the network rates through its local HTTP API.
+The [example](examples/resource_fees.py) uses the Python 3.10+ standard library.
+Run it from this repository as a regular user.
+
+```bash
+python3 examples/resource_fees.py --energy-deficit 65000
+```
+
+The script reads `127.0.0.1:8090/wallet/getchainparameters`. Keep the port private.
+Use `--energy-deficit` for the caller's missing Energy after accounting for available resources.
+Omit it to print only the rates. No keys or addresses are needed.
+
+| Field | Meaning |
+| --- | --- |
+| `getEnergyFee` | SUN burned per missing unit of Energy |
+| `getTransactionFee` | SUN per Bandwidth unit when the network charges TRX |
+
+For an offline check, use the two sample parameters from December 17, 2026 (UTC).
+
+```bash
+python3 examples/resource_fees.py --file examples/chain_parameters.json --energy-deficit 65000
+python3 -B -m unittest discover -s examples -v
+```
+
+With the sample rates, a hypothetical shortfall of 65,000 Energy costs 65,000 × 100 SUN = 6.5 TRX.
+Rates can change. This estimate excludes Bandwidth, activation and other charges.
+For a normal TRC-20 USDT transfer, if no eligible Bandwidth quota can cover the whole transaction
+on its own, the network can charge TRX for the full Bandwidth amount.
+
+[TRON chain parameters](https://developers.tron.network/reference/wallet-getchainparameters) ·
+[Resource payment rules](https://developers.tron.network/docs/paying-for-resources) ·
+[Netts USDT Energy calculator](https://netts.io/tools/converter/)
+
 ## Monitoring and Logs
 
 ### View node logs

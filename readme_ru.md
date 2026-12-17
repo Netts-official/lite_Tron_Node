@@ -104,6 +104,41 @@ curl http://127.0.0.1:8090/wallet/getnowblock
 curl -s http://127.0.0.1:8090/wallet/getnodeinfo | grep -o '"block":"[^"]*"' | grep -o 'Num:[0-9]*'
 ```
 
+## Как проверить стоимость Energy и Bandwidth в TRON
+
+Когда нода синхронизирована, проверьте ставки через локальный HTTP API.
+[Скрипт](examples/resource_fees.py) использует только стандартную библиотеку Python 3.10+.
+Запустите из корня проекта без прав администратора.
+
+```bash
+python3 examples/resource_fees.py --energy-deficit 65000
+```
+
+Запрос идёт на `127.0.0.1:8090/wallet/getchainparameters`. Открывать порт в интернет не нужно.
+Параметр `--energy-deficit` задаёт недостающую Energy после учёта доступных ресурсов отправителя.
+Без него скрипт покажет только ставки. Ключи и адреса для проверки не нужны.
+
+| Поле | Значение |
+| --- | --- |
+| `getEnergyFee` | Цена недостающей единицы Energy в SUN |
+| `getTransactionFee` | Ставка за единицу Bandwidth в SUN, если сеть списывает TRX |
+
+Для проверки без ноды используйте сокращённый пример ответа от 17 декабря 2026 года (UTC).
+
+```bash
+python3 examples/resource_fees.py --file examples/chain_parameters.json --energy-deficit 65000
+python3 -B -m unittest discover -s examples -v
+```
+
+В этом примере 65 000 × 100 SUN даёт 6,5 TRX за Energy. Это условный дефицит.
+Ставки могут меняться. Расходы на Bandwidth, активацию и другие сборы сюда не входят.
+В обычном переводе USDT TRC-20, если ни одна применимая квота Bandwidth не покрывает транзакцию
+целиком, сеть может списать TRX за полный объём Bandwidth.
+
+[Параметры сети TRON](https://developers.tron.network/reference/wallet-getchainparameters) ·
+[Правила списания](https://developers.tron.network/docs/paying-for-resources) ·
+[Оценка расхода Energy для USDT в Netts](https://netts.io/tools/converter/?lang=ru)
+
 ## Мониторинг и логи
 
 ### Просмотр логов ноды
